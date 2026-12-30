@@ -17,7 +17,7 @@ These are scenario assumptions, **not measured project results**.
 | Shoppers per day | 8,000 | [Learning reference](https://ai-system-designer.krishnaik.in/scenarios/store-support) |
 | Messages per day | 48,000 | Learning reference |
 | Messages per conversation | About 6 | Learning reference |
-| Automatic refund cap | ₹2,000 | Project assumption; the reference describes a fixed cap without stating an amount |
+| Automatic refund cap | ₹2,000 | Learning reference — detailed refund safety walkthrough |
 
 The figures are consistent with one conversation per shopper per day (48,000 ÷ 6 = 8,000).
 

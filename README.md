@@ -66,7 +66,7 @@ Details: [roadmap](docs/ROADMAP.md) · [progress](docs/PROGRESS.md) · [project 
 
 ## Learning reference and attribution
 
-This project is inspired by the [Store support assistant scenario](https://ai-system-designer.krishnaik.in/scenarios/store-support) on AI System Designer. The business scenario, the traffic figures and the titles of the eight production scenarios come from that reference. The implementation and documentation in this repository are original work.
+This project is inspired by the [Store support assistant scenario](https://ai-system-designer.krishnaik.in/scenarios/store-support) on AI System Designer. The business scenario, the traffic figures, the refund cap and the titles of the eight production scenarios come from that reference. The implementation and documentation in this repository are original work.
 
 This is an independent learning project. It is not affiliated with or endorsed by AI System Designer or any vendor named here.
 

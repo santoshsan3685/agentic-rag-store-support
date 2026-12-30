@@ -5,24 +5,23 @@
 | | |
 |---|---|
 | Current milestone | M00: Project Foundation |
-| Current sub-task | M00-00 and M00-01, awaiting review |
-| Next recommended task | M00-02: Stakeholders and customer journeys (not started; needs approval) |
-
-## Awaiting review
-
-| ID | Task | Document |
-|---|---|---|
-| M00-00 | Initialize repository and basic documentation | [M00-00](milestones/M00-00-repository-initialization.md) |
-| M00-01 | Business problems and objectives | [M00-01](milestones/M00-01-business-problems-and-objectives.md) |
+| Current sub-task | None active; M00-02 is awaiting approval to start |
+| Next recommended task | M00-02: Stakeholders and customer journeys |
 
 ## Completed tasks
 
-None approved yet.
+| ID | Task | Status | Approved |
+|---|---|---|---|
+| M00-00 | [Initialize repository and basic documentation](milestones/M00-00-repository-initialization.md) | Completed | 2026-12-30 |
+| M00-01 | [Business problems and objectives](milestones/M00-01-business-problems-and-objectives.md) | Completed | 2026-12-30 |
 
 ## Pending tasks
 
-- M00-02 to M00-17
-- M01 to M11
+| ID | Status |
+|---|---|
+| M00-02 | Pending — awaiting approval to start |
+| M00-03 to M00-17 | Pending |
+| M01 to M11 | Pending |
 
 Task names are listed in the [roadmap](ROADMAP.md).
 
@@ -30,6 +29,12 @@ Task names are listed in the [roadmap](ROADMAP.md).
 
 | Decision | Status |
 |---|---|
-| Approve M00-00 and M00-01 | Open |
-| Push the foundation documentation to the public GitHub repository | Open |
-| Select a software license | Decided: MIT, selected by the owner |
+| Start M00-02 | Open |
+
+## Resolved decisions
+
+| Decision | Outcome |
+|---|---|
+| Approve M00-00 and M00-01 | Approved |
+| Publish the [public GitHub repository](https://github.com/santoshsan3685/agentic-rag-store-support) | Completed and verified |
+| Select a software license | MIT, selected by the owner |

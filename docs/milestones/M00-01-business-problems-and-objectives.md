@@ -1,6 +1,6 @@
 # M00-01: Business Problems and Objectives
 
-**Status:** Awaiting review
+**Status:** Completed and approved (2026-12-30)
 
 ## Project problem statement
 
@@ -52,3 +52,11 @@ Measurable targets will be defined in M00-06 (Success metrics).
 - AI security and guardrails.
 - Evaluation-driven development.
 - Cloud deployment, observability and scalability.
+
+## Acceptance criteria
+
+- [x] Project problem statement documented
+- [x] Ten business problems documented (BP-01 to BP-10)
+- [x] Ten business objectives documented (BO-01 to BO-10)
+- [x] Engineering objectives documented
+- [x] Owner review and approval
