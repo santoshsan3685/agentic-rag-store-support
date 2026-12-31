@@ -70,8 +70,18 @@ The problems below are general patterns drawn from the project scenario, not fin
 | **Problem** | Small, clearly eligible refunds wait for manual processing |
 | **Why it occurs** | Every refund follows the same manual route, whatever its size or risk |
 | **Business impact** | Slow refunds lead to more "where is my money?" enquiries |
-| **Proposed solution** | Eligible refunds are automatic while the order's refund total stays below ₹2,000. Larger ones go to Finance |
+| **Proposed solution** | Eligible refunds are automatic while the **order's** refund total stays below ₹2,000. At ₹2,000 or more, Finance decides |
 | **Intended value** | Faster low-risk refunds, with human attention kept for higher-value decisions |
+
+**How the cap works.** It applies to the total refunded per order, not to each transaction. The total is the new request plus refunds that are completed, in progress or awaiting approval ([D-01, D-02](milestones/M00-02-stakeholders-and-customer-journeys.md#8-approved-decisions) and [D-06](milestones/M00-03-functional-requirements.md#5-approved-decisions)).
+
+| Already counted on the order | New request | Order total | Result |
+|---|---|---|---|
+| ₹0 | ₹1,999 | ₹1,999 | Automatic, if eligible |
+| ₹0 | ₹2,000 | ₹2,000 | Finance approval |
+| ₹1,299 | ₹800 | ₹2,099 | Finance approval, although each refund is below the cap |
+
+No approved rule limits automatic refunds across several orders from one customer. This is recorded as OQ-08 in section 7.
 
 ### 2.5 Transaction safety (BP-06)
 
@@ -80,7 +90,7 @@ The problems below are general patterns drawn from the project scenario, not fin
 | **Problem** | A customer may be refunded twice, or without authorization |
 | **Why it occurs** | Networks time out, customers repeat requests, and a timeout does not reveal whether the payment succeeded |
 | **Business impact** | Direct financial loss and difficult reconciliation |
-| **Proposed solution** | Rules in code authorize each refund. A unique refund record prevents a second payment, and unknown results are verified before any retry |
+| **Proposed solution** | Rules in code authorize each refund. A unique refund record, a payment provider key and reconciliation work together to prevent a second payment (scenario 5) |
 | **Intended value** | Automation that Finance can audit and trust |
 
 ### 2.6 Human escalation (BP-07)
@@ -123,7 +133,15 @@ The problems below are general patterns drawn from the project scenario, not fin
 | **Proposed solution** | The LLM can request an action but cannot authorize it. Ownership, eligibility and limits are checked in code |
 | **Intended value** | A manipulated conversation still cannot approve its own refund |
 
-BP-10, limited visibility into support quality, is covered by CloudWatch and Promptfoo in section 4.5 and by scenario 8 in section 5.
+### 2.10 Support quality visibility (BP-10)
+
+| | |
+|---|---|
+| **Problem** | The store cannot reliably tell whether support answers are correct, consistent and improving |
+| **Why it occurs** | Conversations are rarely reviewed systematically, and a wrong answer produces no technical error |
+| **Business impact** | Poor answers continue until customers complain, and managers cannot see what to improve |
+| **Proposed solution** | Report contact reasons, outcomes and handoffs, review privacy-safe samples, and test prompt, model and policy changes before release |
+| **Intended value** | Problems are found earlier, and decisions about quality rest on evidence |
 
 ## 3. System overview
 
@@ -139,56 +157,77 @@ This separation is the most important design choice in the system. LLM output ca
 
 ```mermaid
 flowchart TB
-    C[Customer] --> CF[CloudFront]
-    CF --> API
+    C[Customer]
+    PF[Promptfoo<br/>checks before release]
 
-    subgraph APP[Application on Amazon ECS with Fargate]
-        API[FastAPI<br/>API and identity check] --> LG[LangGraph<br/>conversation workflow]
-        LG --> RR[Refund rules<br/>our own code]
-        LG --> LL[LiteLLM<br/>model gateway]
+    subgraph AWS[Store-controlled AWS environment]
+        CF[CloudFront]
+
+        subgraph APP[Application on Amazon ECS with Fargate]
+            API[FastAPI<br/>API and identity check]
+            LG[LangGraph<br/>conversation workflow]
+            RR[Refund rules<br/>our own code]
+            LL[LiteLLM<br/>model gateway]
+        end
+
+        subgraph AI[AI and knowledge]
+            BR[Amazon Bedrock<br/>LLM]
+            GR[Bedrock Guardrails]
+            TE[Titan Embeddings]
+            S3V[(S3 Vectors<br/>policy index)]
+        end
+
+        DB[(DynamoDB<br/>conversations and refund records)]
+        Q[[Amazon SQS<br/>handoff queue]]
+        W[Background worker<br/>hosting undecided]
+        CW[CloudWatch<br/>logs, metrics and alarms]
     end
 
-    subgraph AI[AI and knowledge]
-        BR[Amazon Bedrock<br/>LLM]
-        GR[Bedrock Guardrails]
-        TE[Titan Embeddings]
-        S3V[(S3 Vectors<br/>policy index)]
-    end
-
-    subgraph BIZ[Business systems]
+    subgraph EXT[External systems]
         SH[Shopify<br/>orders]
         RZ[Razorpay<br/>refunds]
         FD[Freshdesk<br/>support cases]
+        ALT[Alternative LLM<br/>not selected]
     end
 
-    DB[(DynamoDB<br/>conversations and refund records)]
-    Q[[Amazon SQS<br/>handoff queue]]
     P[Support and Finance staff]
 
-    LL --> BR
+    C --> CF
+    CF --> API
+    API --> LG
+    LG --> LL
+    LG --> RR
     LG --> GR
     LG --> TE
     LG --> S3V
-    LG --> SH
     LG --> DB
+    LG --> SH
+    LG --> Q
+    LL --> BR
+    LL -. fallback .-> ALT
     RR --> SH
     RR --> DB
     RR --> RZ
-    LG --> Q
-    Q --> FD
+    Q --> W
+    W --> FD
     FD --> P
-
-    CW[CloudWatch<br/>logs, metrics and alarms]
-    PF[Promptfoo<br/>checks before release]
     APP -.-> CW
     PF -.-> APP
 ```
 
-Solid lines show the customer request path. Dotted lines show monitoring and release checks. Three items are simplified:
+Solid arrows show who calls or passes work to whom; replies are not drawn. Dotted arrows show fallback, monitoring and release checks. Only the refund rules have a path to Razorpay.
 
-- Only the refund rules have a path to Razorpay. The LLM does not.
-- The return path for a Finance decision is not shown because it is not designed yet (section 7).
-- Supporting infrastructure, such as load balancing and sign-in, is also listed in section 7.
+The diagram leaves out items that are not designed yet: load balancing, sign-in and the return path for a Finance decision (section 7). The alternative LLM is drawn as external, but it could also be another Bedrock model or region.
+
+**Trust boundaries.** Data is checked whenever it crosses one of these lines:
+
+| Boundary | What is not trusted | Control |
+|---|---|---|
+| Customer to application | Messages and claims of identity or authority | Sign-in, input validation and ownership checks |
+| Text to LLM | Customer messages, reviews and retrieved passages | Treated as data, screened by Guardrails |
+| LLM to refund rules | Any action the LLM requests | Facts read again from store records and decided in code |
+| Application to external systems | Missing, delayed or repeated replies | Limited credentials, time limits and reconciliation |
+| Staff to refund approval | A decision without proof of who made it | Authorized approver; mechanism open (OQ-03) |
 
 ### 3.3 A typical request
 
@@ -205,27 +244,41 @@ sequenceDiagram
     participant D as DynamoDB
     participant P as Razorpay
 
-    C->>A: Refund request
-    A->>D: Load the conversation
+    C->>A: Refund request with signed-in identity
+    A->>D: Load this customer's conversation
+    D-->>A: Conversation
     A->>M: What does the customer want?
     M-->>A: Refund for one item in TEST-1063
-    A->>K: Find the relevant return policy
+    A->>K: Find the policy text for the explanation
     K-->>A: Approved policy text
-    A->>R: Check this request
+    A->>R: Check using the signed-in identity
     R->>S: Read owner, item, amount and return status
-    R->>D: Look for existing refunds
-    R-->>A: Eligible, below the cap
+    S-->>R: Order facts
+    R->>D: Read refunds counted on this order
+    D-->>R: No existing refunds
+    R-->>A: Eligible, order total below the cap
     A-->>C: Confirm item, amount and payment method
     C->>A: Yes
     A->>R: Submit the confirmed refund
-    R->>R: Repeat the checks
-    R->>D: Create one refund record
-    R->>P: Submit the refund with its unique key
-    P-->>R: Refund reference and status
-    R->>D: Save the result
-    R-->>A: Confirmed result
-    A-->>C: Reference and accurate status
+    R->>S: Repeat the order checks
+    S-->>R: Facts unchanged
+    R->>D: Reserve the refund and order total
+    D-->>R: Reserved once
+    R->>P: Submit the refund with its stored key
+    alt Reply received
+        P-->>R: Refund reference and status
+        R->>D: Save the status
+        R-->>A: Processed, pending or failed
+        A-->>C: Reference and actual status
+    else Reply lost
+        R->>D: Mark the result as unknown
+        R-->>A: Result unknown
+        A-->>C: We are verifying your refund
+        Note over R,P: Reconcile before any retry
+    end
 ```
+
+The retrieved policy text helps the LLM explain the result. It does not decide eligibility; the refund rules do. Guardrails screening and the LLM call that writes each reply are left out to keep the diagram readable.
 
 Other requests use only the steps they need:
 
@@ -254,6 +307,23 @@ Other requests use only the steps they need:
 "Can I return this jacket?" shows the difference. A basic RAG system can explain the policy. It cannot tell whether *this* jacket, in *this* order, meets it.
 
 **The trade-off is real.** Agentic RAG adds LLM calls, delay, cost and ways to fail. If the store only needed policy answers, basic RAG would be the better choice. It is proposed here because the assistant must also read orders, make refunds and involve people. We limit the added risk by using a defined workflow with a small set of tools, not an agent that can take any path.
+
+### 3.5 From local MVP to target architecture
+
+Section 3.2 shows the **target production architecture**, not the first version. The initial version (M01) is deliberately simple, so that each production failure can be reproduced before it is fixed.
+
+| Area | Initial local MVP (M01) | Target production architecture | Changes in |
+|---|---|---|---|
+| Hosting | One process on a laptop | Several ECS tasks behind CloudFront | M02 |
+| Conversation | In application memory | Shared in DynamoDB | M03 |
+| Policy answers | LLM without policy retrieval | Titan Embeddings and S3 Vectors | M04 |
+| LLM access | Direct calls to one model | LiteLLM with time limits and fallback | M05 |
+| Refunds | Simulated, with basic checks | Sandbox Razorpay with the three controls in scenario 5 | M06 |
+| Large refunds | Declined, with a message to contact support | SQS, Freshdesk and Finance approval | M07 |
+| Protection | Basic input checks | Guardrails and attack testing | M08 |
+| Quality | Manual checks | Promptfoo and CloudWatch | M09 |
+
+The MVP column is a proposal to be confirmed in M00-08, and the target in M00-09. The MVP uses synthetic data only and must never handle real customers or money.
 
 ## 4. Component-level explanation
 
@@ -486,9 +556,22 @@ An assistant can work in a demonstration and still fail in production. These eig
 
 - **What breaks:** the first refund succeeds, but its reply is lost. A retry pays again.
 - **Why:** a timeout means "unknown", not "failed".
-- **Proposed solution:** make each refund *idempotent*, meaning that repeating it has no further effect. Create one record before payment, send the same unique key on every attempt and verify unknown results.
-- **Components introduced:** DynamoDB conditional writes, the refund rules and Razorpay's refund controls, to be confirmed in M06.
-- **Improvement:** retries, repeated messages and simultaneous requests lead to at most one payment.
+- **Proposed solution:** make each refund *idempotent*, meaning that repeating it has no further effect. Three controls each cover a gap left by the others, as shown below.
+- **Components introduced:** DynamoDB conditional writes, the refund rules and Razorpay's refund idempotency key.
+- **Improvement:** retries, repeated messages and simultaneous requests should lead to at most one payment. M06 will test this.
+
+| Control | When it acts | What it prevents | What it cannot do alone |
+|---|---|---|---|
+| **DynamoDB conditional write** | Before payment | Two tasks starting the same refund, or two refunds together passing the order's cap | Know whether Razorpay paid after a lost reply |
+| **Razorpay idempotency key** | During payment | A repeated call creating a second refund, when the key and request are identical | Recognize the same refund sent with a new key |
+| **Reconciliation** | After an unknown or pending result | Guessing: it compares our record with Razorpay's refunds for that payment | Prevent a duplicate by itself; it finds the true result |
+
+1. **Reserve.** In one all-or-nothing write, create the refund record with its key and add the amount to the order's total. If a record already exists, no payment is sent. If the total would reach the cap, the request goes to Finance instead of being paid automatically.
+2. **Pay.** Send the refund with the stored key. Every attempt uses the same key and the same request.
+3. **Record.** Save Razorpay's status. *Pending* is not *completed*.
+4. **Reconcile.** If the reply is lost, mark the refund *unknown* and check Razorpay first. Retry with the same key only if no refund exists. Cases that stay unclear go to Finance.
+
+Razorpay [documents the key](https://razorpay.com/docs/api/refunds/create-normal/) for India, but the page does not state how long a key is remembered. Our own record must therefore remain the main protection. M06 will confirm the behaviour in the sandbox.
 
 ### Scenario 6: A large refund needs a person, and the chat cannot wait
 
@@ -553,7 +636,7 @@ Grocery shows the limit of reuse. The refund *process* stays the same, but its e
 
 ## 7. Open architecture questions
 
-Preparing this overview exposed gaps in the proposed component list. They are recorded here for M00-07 to M00-09; this document does not decide them.
+Preparing this overview exposed gaps in the proposed component list and business rules. They are recorded here for M00-07 to M00-09, except OQ-08, which needs a business decision; this document does not decide them.
 
 | ID | Question | Why it matters |
 |---|---|---|
@@ -564,6 +647,7 @@ Preparing this overview exposed gaps in the proposed component list. They are re
 | OQ-05 | What still depends on Bedrock when an alternative LLM is used? | Titan and Guardrails are also Bedrock services, so an outage may affect all three |
 | OQ-06 | Where are passwords and API keys kept? | Several external systems need credentials, and no secret store is listed |
 | OQ-07 | What runs the background process that reads SQS? | It needs its own hosting, monitoring and failure handling |
+| OQ-08 | Should automatic refunds also be limited per customer or per day? | The approved cap is per order, so small refunds across many orders are not limited. This is a business decision |
 
 OQ-05 has the widest effect: switching only the LLM may not restore policy answers during a Bedrock outage.
 
