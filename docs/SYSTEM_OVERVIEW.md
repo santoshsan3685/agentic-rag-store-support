@@ -81,7 +81,7 @@ The problems below are general patterns drawn from the project scenario, not fin
 | ₹0 | ₹2,000 | ₹2,000 | Finance approval |
 | ₹1,299 | ₹800 | ₹2,099 | Finance approval, although each refund is below the cap |
 
-No approved rule limits automatic refunds across several orders from one customer. This is recorded as OQ-08 in section 7.
+A provisional, configurable limit also applies per customer across orders ([D-21](milestones/M00-05-project-scope-and-boundaries.md#7-decisions)).
 
 ### 2.5 Transaction safety (BP-06)
 
@@ -308,11 +308,11 @@ Other requests use only the steps they need:
 
 **The trade-off is real.** Agentic RAG adds LLM calls, delay, cost and ways to fail. If the store only needed policy answers, basic RAG would be the better choice. It is proposed here because the assistant must also read orders, make refunds and involve people. We limit the added risk by using a defined workflow with a small set of tools, not an agent that can take any path.
 
-### 3.5 From local MVP to target architecture
+### 3.5 From the initial local version to the target architecture
 
 Section 3.2 shows the **target production architecture**, not the first version. The initial version (M01) is deliberately simple, so that each production failure can be reproduced before it is fixed.
 
-| Area | Initial local MVP (M01) | Target production architecture | Changes in |
+| Area | Initial local version (M01) | Target production architecture | Changes in |
 |---|---|---|---|
 | Hosting | One process on a laptop | Several ECS tasks behind CloudFront | M02 |
 | Conversation | In application memory | Shared in DynamoDB | M03 |
@@ -323,7 +323,7 @@ Section 3.2 shows the **target production architecture**, not the first version.
 | Protection | Basic input checks | Guardrails and attack testing | M08 |
 | Quality | Manual checks | Promptfoo and CloudWatch | M09 |
 
-The MVP column is a proposal to be confirmed in M00-08, and the target in M00-09. The MVP uses synthetic data only and must never handle real customers or money.
+The initial version is a proposal to be confirmed in M00-08, and the target in M00-09. The initial version uses synthetic data only and must never handle real customers or money.
 
 ## 4. Component-level explanation
 
@@ -636,7 +636,7 @@ Grocery shows the limit of reuse. The refund *process* stays the same, but its e
 
 ## 7. Open architecture questions
 
-Preparing this overview exposed gaps in the proposed component list and business rules. They are recorded here for M00-07 to M00-09, except OQ-08, which needs a business decision; this document does not decide them.
+Preparing this overview exposed gaps in the proposed component list and business rules. They are recorded here for M00-07 to M00-09; this document does not decide them.
 
 | ID | Question | Why it matters |
 |---|---|---|
@@ -647,7 +647,7 @@ Preparing this overview exposed gaps in the proposed component list and business
 | OQ-05 | What still depends on Bedrock when an alternative LLM is used? | Titan and Guardrails are also Bedrock services, so an outage may affect all three |
 | OQ-06 | Where are passwords and API keys kept? | Several external systems need credentials, and no secret store is listed |
 | OQ-07 | What runs the background process that reads SQS? | It needs its own hosting, monitoring and failure handling |
-| OQ-08 | Should automatic refunds also be limited per customer or per day? | The approved cap is per order, so small refunds across many orders are not limited. This is a business decision |
+| OQ-08 | Should automatic refunds also be limited per customer or per day? | **Answered provisionally by D-21:** a configurable limit per customer, to be validated |
 
 OQ-05 has the widest effect: switching only the LLM may not restore policy answers during a Bedrock outage.
 
