@@ -140,3 +140,25 @@ Targets are defined in [M00-06](milestones/M00-06-success-metrics.md) and are no
 | Release | All of the above, plus the [release gates](milestones/M00-06-success-metrics.md#3-release-gates) | Paid |
 
 A failed gate blocks the change. Skipping one needs the owner's approval and a recorded reason.
+
+## 4. Branches and pull requests
+
+We use GitHub Flow: `main` always works, and every change reaches it through a pull request.
+
+**Branches** are named `type/task-id-short-name`, for example `feat/m01-02-refund-rules`. Types are `feat`, `fix`, `docs`, `test` and `chore`. Leave out the task ID if there is none. Keep a branch to one task and merge it within a day or two.
+
+**Commits** start with the same type, for example `feat: add order refund cap (M01-02)`. In a production scenario, commit the failing test before the fix.
+
+| Step | Who |
+|---|---|
+| 1. Approve the task and its acceptance criteria | Owner |
+| 2. Create the branch, write the tests and code, and run the checks | Author or AI agent |
+| 3. Approve the push, then open the pull request using the template | Owner, then author |
+| 4. Pass the CI gates, once they exist (M00-16) | CI |
+| 5. Review the change against the acceptance criteria, separately from its author | AI reviewer |
+| 6. Read the change, resolve comments and merge | Owner |
+
+- Changes to refunds, sign-in, permissions, prompts or tools also need a security review.
+- An AI review supports the owner's review. It is never recorded as a human approval.
+- **Squash and merge** by default. Use a merge commit for a production scenario, to keep the failing test and the fix visible. Delete the branch afterwards.
+- `main` is to be protected by a GitHub ruleset: pull request required, no force push and no deletion, with CI checks added in M00-16. Required approvals stay at 0 because GitHub does not let authors approve their own pull requests.

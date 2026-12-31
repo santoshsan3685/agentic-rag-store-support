@@ -28,7 +28,8 @@ Then only what the task needs:
 - Get human approval before major architecture changes.
 - For each production scenario, follow **Build → Break → Understand → Fix → Validate**.
 - Update `docs/PROGRESS.md` when a task changes state. Only the project owner's approval marks a task complete.
-- Commit and push only with the owner's approval.
+- Never commit to `main`. Use one short-lived branch per approved task and follow the [branch and pull request rules](docs/DEVELOPMENT.md#4-branches-and-pull-requests).
+- Commit, push and open pull requests only with the owner's approval. Only the owner merges.
 - End each session by updating the handover note in `docs/PROGRESS.md`: what works, what is unfinished, the next step and any blocker.
 
 ## Engineering
