@@ -1,6 +1,6 @@
 # Progress
 
-**Last updated:** 2026-12-31
+**Last updated:** 2027-01-01
 
 | | |
 |---|---|
@@ -10,7 +10,7 @@
 
 ## Handover note
 
-- **Works:** documentation only; there is no application code yet.
+- **Works:** documentation only; there is no application code yet. Changes to `main` go through a [pull request and the owner's LGTM](DEVELOPMENT.md#4-branches-and-pull-requests).
 - **Unfinished:** M00-15 to M00-17.
 - **Next step:** M00-15, once the owner approves the start.
 - **Blockers:** none for local development. Real LLM calls and cloud resources need an approved budget (D-18).
@@ -71,5 +71,6 @@ Task names are listed in the [roadmap](ROADMAP.md).
 | [M00-04 decisions](milestones/M00-04-non-functional-requirements.md#8-decisions) D-12 to D-17 | Accepted; numerical targets provisional until M00-06 |
 | [M00-03 decisions](milestones/M00-03-functional-requirements.md#5-approved-decisions) D-06 to D-11 | Approved as recommended |
 | [M00-02 business decisions](milestones/M00-02-stakeholders-and-customer-journeys.md#8-approved-decisions) D-01 to D-05 | Approved as recommended |
+| Use GitHub Flow, with `main` protected by a ruleset | Approved; ruleset active since 2027-01-01 |
 | Publish the [public GitHub repository](https://github.com/santoshsan3685/agentic-rag-store-support) | Completed and verified |
 | Select a software license | MIT, selected by the owner |
