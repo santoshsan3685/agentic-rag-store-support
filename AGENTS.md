@@ -8,19 +8,28 @@ Build an original, production-oriented Agentic RAG support assistant for an onli
 
 ## Read first
 
-1. [docs/PROGRESS.md](docs/PROGRESS.md): the current approved task
+1. [docs/PROGRESS.md](docs/PROGRESS.md): the current approved task and the handover note
 2. The current task's document in [docs/milestones/](docs/milestones/)
 3. [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md): business context, assumptions and production scenarios
-4. [docs/ROADMAP.md](docs/ROADMAP.md): only when planning or checking scope
+
+Then only what the task needs:
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): design, request flows and refund states
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): code structure, standards and testing; read before writing code
+- [docs/ROADMAP.md](docs/ROADMAP.md): planning or checking scope
+- Requirements and metrics (M00-03, M00-04, M00-06): look up the IDs that the task cites
 
 ## Workflow
 
 - Work only on the currently approved milestone or sub-task. Do not start another without explicit approval.
 - Explain the plan before making substantial changes.
-- Prefer small, incremental changes.
+- Prefer small, incremental changes: one purpose, reviewable in one sitting, with the tests that prove it.
+- State the acceptance criteria and requirement IDs before coding, and write or update the failing test first.
 - Get human approval before major architecture changes.
 - For each production scenario, follow **Build → Break → Understand → Fix → Validate**.
 - Update `docs/PROGRESS.md` when a task changes state. Only the project owner's approval marks a task complete.
+- Commit and push only with the owner's approval.
+- End each session by updating the handover note in `docs/PROGRESS.md`: what works, what is unfinished, the next step and any blocker.
 
 ## Engineering
 
@@ -38,7 +47,8 @@ Build an original, production-oriented Agentic RAG support assistant for an onli
 
 ## Evidence
 
-- Record significant architecture decisions with their alternatives and trade-offs.
+- Record significant architecture decisions with their alternatives and trade-offs. From M01, use one short file per decision in `docs/decisions/`, created with the first decision.
+- Support "done" with the command run and its real result. Say what was not checked.
 - Label every figure as measured, estimated or a reference assumption. Never invent results.
-- When relevant, suggest scenario-based AI Architect interview questions and LinkedIn article ideas.
+- At the end of a milestone, suggest scenario-based AI Architect interview questions and digital assets, such as articles, diagrams or demonstrations. Put them in the task report, not in the repository, unless asked.
 - Do not modify a global interview tracker without explicit approval.

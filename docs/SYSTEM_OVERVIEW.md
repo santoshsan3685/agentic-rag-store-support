@@ -227,7 +227,7 @@ The diagram leaves out items that are not designed yet: load balancing, sign-in 
 | Text to LLM | Customer messages, reviews and retrieved passages | Treated as data, screened by Guardrails |
 | LLM to refund rules | Any action the LLM requests | Facts read again from store records and decided in code |
 | Application to external systems | Missing, delayed or repeated replies | Limited credentials, time limits and reconciliation |
-| Staff to refund approval | A decision without proof of who made it | Authorized approver; mechanism open (OQ-03) |
+| Staff to refund approval | A decision without proof of who made it | Authorized Finance approver in an internal page (D-28) |
 
 ### 3.3 A typical request
 
@@ -257,8 +257,8 @@ sequenceDiagram
     R->>D: Read refunds counted on this order
     D-->>R: No existing refunds
     R-->>A: Eligible, order total below the cap
-    A-->>C: Confirm item, amount and payment method
-    C->>A: Yes
+    A-->>C: Show order, item, amount, currency and payment method
+    C->>A: Select the Confirm refund button
     A->>R: Submit the confirmed refund
     R->>S: Repeat the order checks
     S-->>R: Facts unchanged
@@ -323,7 +323,7 @@ Section 3.2 shows the **target production architecture**, not the first version.
 | Protection | Basic input checks | Guardrails and attack testing | M08 |
 | Quality | Manual checks | Promptfoo and CloudWatch | M09 |
 
-The initial version is a proposal to be confirmed in M00-08, and the target in M00-09. The initial version uses synthetic data only and must never handle real customers or money.
+The [architecture](ARCHITECTURE.md) defines both versions in detail. The initial version uses synthetic data only and must never handle real customers or money.
 
 ## 4. Component-level explanation
 
@@ -636,7 +636,7 @@ Grocery shows the limit of reuse. The refund *process* stays the same, but its e
 
 ## 7. Open architecture questions
 
-Preparing this overview exposed gaps in the proposed component list and business rules. They are recorded here for M00-07 to M00-09; this document does not decide them.
+Preparing this overview exposed gaps in the proposed component list and business rules. They are recorded here for M00-07 to M00-09; this document does not decide them. The answers are in the [architecture](ARCHITECTURE.md#4-open-questions-answered).
 
 | ID | Question | Why it matters |
 |---|---|---|

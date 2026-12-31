@@ -62,7 +62,7 @@ The [proposed technology stack](docs/PROJECT_CONTEXT.md#proposed-architecture) i
 | M10 | Production Scalability Challenges |
 | M11 | Final Validation and Portfolio Preparation |
 
-Details: [system overview](docs/SYSTEM_OVERVIEW.md) · [roadmap](docs/ROADMAP.md) · [progress](docs/PROGRESS.md) · [project context](docs/PROJECT_CONTEXT.md)
+Details: [system overview](docs/SYSTEM_OVERVIEW.md) · [architecture](docs/ARCHITECTURE.md) · [development guide](docs/DEVELOPMENT.md) · [roadmap](docs/ROADMAP.md) · [progress](docs/PROGRESS.md) · [project context](docs/PROJECT_CONTEXT.md)
 
 ## Learning reference and attribution
 
