@@ -156,9 +156,12 @@ We use GitHub Flow: `main` always works, and every change reaches it through a p
 | 3. Approve the push, then open the pull request using the template | Owner, then author |
 | 4. Pass the CI gates, once they exist (M00-16) | CI |
 | 5. Review the change against the acceptance criteria, separately from its author | AI reviewer |
-| 6. Read the change, resolve comments and merge | Owner |
+| 6. Read the change, resolve comments and comment `LGTM` | Owner |
+| 7. Merge | Owner |
 
+- **No direct pushes to `main`.** This applies to everyone, including the owner and AI agents. The ruleset has no bypass list, so there are no exceptions.
+- **No LGTM, no merge.** The owner comments exactly `LGTM` on the pull request. This sets the `owner-lgtm` status on the latest commit, which the ruleset is to require. Any new commit needs a new LGTM.
 - Changes to refunds, sign-in, permissions, prompts or tools also need a security review.
 - An AI review supports the owner's review. It is never recorded as a human approval.
 - **Squash and merge** by default. Use a merge commit for a production scenario, to keep the failing test and the fix visible. Delete the branch afterwards.
-- `main` is to be protected by a GitHub ruleset: pull request required, no force push and no deletion, with CI checks added in M00-16. Required approvals stay at 0 because GitHub does not let authors approve their own pull requests.
+- `main` is to be protected by a GitHub ruleset: pull request and `owner-lgtm` status required, no force push and no deletion, with CI checks added in M00-16. Required approvals stay at 0 because GitHub does not let authors approve their own pull requests.

@@ -1,0 +1,32 @@
+# Marks a pull request's latest commit as approved when the owner comments "LGTM".
+# The ruleset on main requires this status. A new commit has no status, so it needs a new LGTM.
+# issue_comment always runs the version of this file on main, so a pull request cannot change its own gate.
+name: Owner LGTM
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  pull-requests: read
+  statuses: write
+
+jobs:
+  approve:
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.comment.user.login == github.repository_owner &&
+      github.event.comment.body == 'LGTM'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Approve the latest commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+          gh api --method POST "repos/$REPO/statuses/$sha" \
+            -f state=success -f context=owner-lgtm -f description="Owner commented LGTM"
