@@ -106,20 +106,20 @@ These rules come from the approved project constraints and apply to every journe
 
 ### New business assumptions
 
-These assumptions are **introduced in this document** and are not confirmed by the learning reference. Those marked "Approved" were decided individually in [section 8](#8-approved-decisions); the others remain working assumptions.
+These assumptions are **introduced in this document** and are not confirmed by the learning reference. All are approved: BA-01 to BA-05 in [section 8](#8-approved-decisions), and BA-06 to BA-10 through [decision D-11 in M00-03](M00-03-functional-requirements.md#5-approved-decisions).
 
 | ID | Assumption | Status |
 |---|---|---|
 | BA-01 | A refund **below** ₹2,000 can be automatic. A refund of exactly ₹2,000 or more needs approval. | Approved |
 | BA-02 | The cap applies to the **total refunded per order**, so splitting a refund into smaller requests does not avoid approval. | Approved |
 | BA-03 | An automatic refund needs a recorded return receipt, or another refund condition that policy defines and store records confirm. A customer's statement alone is not enough. | Approved |
-| BA-04 | Finance approves or rejects refunds. Support representatives handle all other handoffs. | Approved |
+| BA-04 | Finance approves or rejects refunds and resolves payment problems. The security team reviews serious misuse. Support representatives handle all other customer handoffs, as listed in [section 5](#5-human-intervention-points). | Approved |
 | BA-05 | Product answers use approved product and care information only. Live stock, live prices and recommendations are excluded. | Approved |
-| BA-06 | General questions need no sign-in. Order details and refunds require a signed-in customer. | Assumed |
-| BA-07 | A duplicate is a new request for an order item whose refund is already completed, in progress or awaiting approval. A different item from the same order is not a duplicate. | Assumed |
-| BA-08 | The assistant is available 24/7, but people are not. Outside staffed hours, cases are queued and the customer is told so. | Assumed |
-| BA-09 | Refunds go only to the original payment method. | Assumed |
-| BA-10 | The customer confirms the item and amount before an automatic refund or approval request is submitted. | Assumed |
+| BA-06 | General questions need no sign-in. Order details and refunds require a signed-in customer. | Approved |
+| BA-07 | A duplicate is a new request for an order item whose refund is already completed, in progress or awaiting approval. A different item from the same order is not a duplicate. | Approved |
+| BA-08 | The assistant is available 24/7, but people are not. Outside staffed hours, cases are queued and the customer is told so. | Approved |
+| BA-09 | Refunds go only to the original payment method. | Approved |
+| BA-10 | The customer confirms the item and amount before an automatic refund or approval request is submitted. | Approved |
 
 ## 3. Refund decision overview
 
