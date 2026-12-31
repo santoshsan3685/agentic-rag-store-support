@@ -6,7 +6,7 @@ The daily working rules are in [AGENTS.md](../AGENTS.md). The design is in [ARCH
 
 ## 1. Repository structure (M00-11)
 
-This is the planned structure. **A folder is created only when its first real file is needed.**
+This is the planned structure. **A folder is to be created only when its first real file is needed.**
 
 ```text
 agentic-rag-store-support/
