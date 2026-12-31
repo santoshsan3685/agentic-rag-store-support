@@ -2,7 +2,7 @@
 
 A production-oriented customer support assistant for an online clothing store. It is designed to answer policy questions from authoritative sources, look up orders, refund eligible low-risk cases and hand everything else to a person.
 
-> **Status: under development.** The project is in its foundation phase (M00). This repository currently contains documentation only; none of the capabilities below are implemented yet.
+> **Status: under development.** The project is in its foundation phase (M00). This repository currently contains documentation and a development environment with automated checks; none of the capabilities below are implemented yet. See [local setup](docs/DEVELOPMENT.md#5-local-setup-m00-15).
 
 ## Business problem
 
@@ -43,7 +43,7 @@ An agent that combines retrieval-augmented generation (RAG) with controlled tool
 | Security | Enforce limits in code, not in prompts |
 | Quality | Evaluate every prompt and model change |
 
-The [proposed technology stack](docs/PROJECT_CONTEXT.md#proposed-architecture) is subject to validation in later milestones.
+The [selected technology stack](docs/milestones/M00-07-technology-stack.md) is validated further in later milestones.
 
 ## Roadmap
 

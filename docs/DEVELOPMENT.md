@@ -10,7 +10,7 @@ This is the planned structure. **A folder is to be created only when its first r
 
 ```text
 agentic-rag-store-support/
-├── pyproject.toml            M01  packages and tool settings
+├── pyproject.toml            M00  packages and tool settings
 ├── src/store_support/
 │   ├── domain/               M01  refund rules, money, orders; no input or output
 │   ├── application/          M01  use cases and the interfaces they need
@@ -19,10 +19,10 @@ agentic-rag-store-support/
 │   ├── api/                  M01  FastAPI routes, sign-in, chat page
 │   ├── rag/                  M04  policy publishing and search
 │   ├── worker/               M06  reconciliation, then handoffs
-│   ├── config.py             M01  validated settings
+│   ├── config.py             M00  validated settings
 │   └── bootstrap.py          M01  creates and connects the parts
 ├── policies/                 M01 rule values; M04 policy text (synthetic only)
-├── tests/                    M01  unit, integration, contract, workflow
+├── tests/                    M00  settings; M01 unit, integration, contract, workflow
 ├── evals/                    M01  examples and evaluation settings
 ├── infra/                    M02  infrastructure definitions
 └── docs/
@@ -139,6 +139,8 @@ Targets are defined in [M00-06](milestones/M00-06-success-metrics.md) and are no
 | Prompt, model, policy or retrieval change | The relevant evaluations, started by hand | Paid; needs approved budget |
 | Release | All of the above, plus the [release gates](milestones/M00-06-success-metrics.md#3-release-gates) | Paid |
 
+CI (`.github/workflows/ci.yml`) currently runs format, lint, types, tests, dependency and secret scans. The other checks are added with the code they check.
+
 A failed gate blocks the change. Skipping one needs the owner's approval and a recorded reason.
 
 ## 4. Branches and pull requests
@@ -154,7 +156,7 @@ We use GitHub Flow: `main` always works, and every change reaches it through a p
 | 1. Approve the task and its acceptance criteria | Owner |
 | 2. Create the branch, write the tests and code, and run the checks | Author or AI agent |
 | 3. Approve the push, then open the pull request using the template | Owner, then author |
-| 4. Pass the CI gates, once they exist (M00-16) | CI |
+| 4. Pass the CI gates | CI |
 | 5. Review the change against the acceptance criteria, separately from its author | AI reviewer |
 | 6. Read the change, resolve comments and comment `LGTM` | Owner |
 | 7. Merge | Owner |
@@ -164,4 +166,27 @@ We use GitHub Flow: `main` always works, and every change reaches it through a p
 - Changes to refunds, sign-in, permissions, prompts or tools also need a security review.
 - An AI review supports the owner's review. It is never recorded as a human approval.
 - **Squash and merge** by default. Use a merge commit for a production scenario, to keep the failing test and the fix visible. Delete the branch afterwards.
-- `main` is protected by the GitHub ruleset `protect-main`: pull request and `owner-lgtm` status required, no force push and no deletion. CI checks are added in M00-16. Required approvals stay at 0 because GitHub does not let authors approve their own pull requests.
+- `main` is protected by the GitHub ruleset `protect-main`: pull request and `owner-lgtm` status required, no force push and no deletion. The CI jobs `quality` and `secrets` are to be added as required checks after their first run on GitHub. Required approvals stay at 0 because GitHub does not let authors approve their own pull requests.
+
+## 5. Local setup (M00-15)
+
+You need Git and [uv](https://docs.astral.sh/uv/) 0.13.8 or later. uv finds or downloads Python 3.13 and keeps packages in the project's own `.venv` folder. Docker is not needed before M02.
+
+```bash
+uv sync --locked        # install the exact locked versions
+cp .env.example .env    # local settings; Git ignores .env
+```
+
+Run the checks before each commit:
+
+```bash
+uv run ruff format      # fix formatting
+uv run ruff check       # lint
+uv run mypy             # types
+uv run pytest           # tests
+uv audit                # known vulnerabilities; needs internet access
+```
+
+- **Settings** are read from environment variables that start with `STORE_SUPPORT_`, then from `.env`. The application does not start if a required setting is missing or a name in `.env` is misspelled.
+- **Add a package** with `uv add <name>` only when code first needs it. uv ignores releases less than 7 days old. Commit `uv.lock` with the change.
+- **Secret scanning** runs in CI on the full Git history and the current files.

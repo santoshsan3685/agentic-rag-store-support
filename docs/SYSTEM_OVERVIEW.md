@@ -1,6 +1,6 @@
 # System Overview: Business Problem, Solution and Architecture
 
-> **Status: approved as an overview (2026-12-31).** Everything described here is **planned**. The repository contains documentation only; no component has been built, tested or measured. Technology selections are proposals until they are approved in M00-07 to M00-09.
+> **Status: approved as an overview (2026-12-31).** Everything described here is **planned**. The repository contains documentation and a development environment; no component described here has been built, tested or measured. Technology selections are proposals until they are approved in M00-07 to M00-09.
 
 This document explains why the Agentic RAG Store Support Assistant is needed, how it is intended to work and why each component is proposed. It is written for business and technical readers.
 

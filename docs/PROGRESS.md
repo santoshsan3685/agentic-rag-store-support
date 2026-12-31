@@ -5,15 +5,34 @@
 | | |
 |---|---|
 | Current milestone | M00: Project Foundation |
-| Current sub-task | None active; M00-15 is awaiting approval to start |
-| Next recommended task | M00-15: Local development environment (not started; needs approval) |
+| Current sub-task | M00-16 and M00-17, conditionally approved |
+| Next recommended task | M01: Initial Store Support Assistant (not started; needs approval) |
 
 ## Handover note
 
-- **Works:** documentation only; there is no application code yet. Changes to `main` go through a [pull request and the owner's LGTM](DEVELOPMENT.md#4-branches-and-pull-requests).
-- **Unfinished:** M00-15 to M00-17.
-- **Next step:** M00-15, once the owner approves the start.
+- **Works:** the local environment, validated settings and automated checks. There are no application features yet. Changes to `main` go through a [pull request and the owner's LGTM](DEVELOPMENT.md#4-branches-and-pull-requests).
+- **Unfinished:** the first CI run on GitHub, merge protection evidence and closure of M00-16 and M00-17.
+- **Next step:** break M01 into sub-tasks for approval, starting with the refund rules.
 - **Blockers:** none for local development. Real LLM calls and cloud resources need an approved budget (D-18).
+
+## Conditionally approved
+
+These are completed only after CI passes on GitHub, merge protection is verified and the owner approves closure.
+
+| ID | Task | Evidence |
+|---|---|---|
+| M00-16 | Baseline quality checks | All checks pass locally; each was also shown to fail on a deliberate fault. CI has not run on GitHub yet |
+| M00-17 | Foundation review | Below |
+
+**Foundation review**
+
+| Question | Result |
+|---|---|
+| Requirements and architecture documented? | Yes: M00-01 to M00-09 |
+| Engineering governance established? | Yes: AGENTS.md, development guide, pull requests and the owner's LGTM |
+| Local environment working? | Yes, on macOS; Linux is checked by the first CI run |
+| Baseline checks passing? | Yes, locally |
+| Do open decisions block local development? | No. D-18 limits real LLM and cloud use; D-21 has a provisional value; D-25 is decided in M05 |
 
 ## Completed tasks
 
@@ -34,12 +53,12 @@
 | M00-12 | [AI-native development workflow](../AGENTS.md) | Completed | 2026-12-31 |
 | M00-13 | [Engineering standards](DEVELOPMENT.md#2-engineering-standards-m00-13) | Completed | 2026-12-31 |
 | M00-14 | [Testing and evaluation strategy](DEVELOPMENT.md#3-testing-and-evaluation-m00-14) | Completed | 2026-12-31 |
+| M00-15 | [Local development environment](DEVELOPMENT.md#5-local-setup-m00-15) | Completed | 2027-01-01 |
 
 ## Pending tasks
 
 | ID | Status |
 |---|---|
-| M00-15 to M00-17 | Pending |
 | M01 to M11 | Pending |
 
 Task names are listed in the [roadmap](ROADMAP.md).
@@ -48,7 +67,8 @@ Task names are listed in the [roadmap](ROADMAP.md).
 
 | Decision | Status |
 |---|---|
-| Start M00-15 | Open |
+| Close M00-16 and M00-17 | Open; pending CI and merge protection |
+| Start M01 | Open |
 | Set a budget for paid cloud and LLM use (D-18) | Pending; no spending without explicit approval |
 | Validate the customer refund limit (D-21) | Provisional value in use until validated |
 | Choose LiteLLM library or gateway (D-25) | Deferred to M05 |
@@ -64,6 +84,8 @@ Task names are listed in the [roadmap](ROADMAP.md).
 | Approve M00-04 to M00-07 | Approved |
 | Start M00-08 to M00-14 | Approved |
 | Approve M00-08 to M00-14 | Approved |
+| Start M00-15 to M00-17 | Approved |
+| Approve M00-15 | Approved |
 | [Architecture decisions](ARCHITECTURE.md#5-approved-decisions) D-27 to D-31 | Accepted with refinements; D-30 is revisited in M07 |
 | [M00-07 decisions](milestones/M00-07-technology-stack.md#6-decisions) D-23 to D-26 | Accepted; D-24 covers model fallback only, D-25 final choice in M05 |
 | [M00-05 decisions](milestones/M00-05-project-scope-and-boundaries.md#7-decisions) D-21 and D-22 | Accepted; D-21 value provisional and configurable |
